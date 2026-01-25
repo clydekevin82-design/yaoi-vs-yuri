@@ -2,7 +2,7 @@
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 import json
 import os
-from urllib.parse import urlparse, parse_qs
+from urllib.parse import urlparse
 
 DATA_FILE = 'clicks.json'
 
@@ -24,21 +24,21 @@ class ClickHandler(SimpleHTTPRequestHandler):
         with open(DATA_FILE, 'w') as f:
             json.dump(data, f, indent=2)
 
+    def _send_json(self, obj, status=200):
+        self.send_response(status)
+        self.send_header('Content-type', 'application/json')
+        self.send_header('Access-Control-Allow-Origin', '*')
+        self.end_headers()
+        self.wfile.write(json.dumps(obj).encode())
+
     def do_GET(self):
         parsed_path = urlparse(self.path)
 
         # Return counts
         if parsed_path.path == '/api/counts':
-            self.send_response(200)
-            self.send_header('Content-type', 'application/json')
-            self.send_header('Access-Control-Allow-Origin', '*')
-            self.end_headers()
-
             data = self._read_data()
-            # Only expose counts, not raw voters map
             resp = {'yaoi': data.get('yaoi', 0), 'yuri': data.get('yuri', 0)}
-            self.wfile.write(json.dumps(resp).encode())
-            return
+            return self._send_json(resp)
 
         # Check whether a fingerprint has already voted
         if parsed_path.path.startswith('/api/check/'): 
@@ -51,12 +51,7 @@ class ClickHandler(SimpleHTTPRequestHandler):
             else:
                 resp = {'voted': False}
 
-            self.send_response(200)
-            self.send_header('Content-type', 'application/json')
-            self.send_header('Access-Control-Allow-Origin', '*')
-            self.end_headers()
-            self.wfile.write(json.dumps(resp).encode())
-            return
+            return self._send_json(resp)
 
         # Serve static files
         super().do_GET()
@@ -69,11 +64,7 @@ class ClickHandler(SimpleHTTPRequestHandler):
             click_type = parsed_path.path.split('/')[-1]
 
             if click_type not in ['yaoi', 'yuri']:
-                self.send_response(400)
-                self.send_header('Content-type', 'application/json')
-                self.end_headers()
-                self.wfile.write(json.dumps({'error': 'Invalid type'}).encode())
-                return
+                return self._send_json({'error': 'Invalid type'}, status=400)
 
             # Read request body
             content_length = int(self.headers.get('Content-Length', 0))
@@ -86,23 +77,14 @@ class ClickHandler(SimpleHTTPRequestHandler):
             fingerprint = payload.get('fingerprint')
             if not fingerprint:
                 # Require a fingerprint to enforce one-vote-per-person
-                self.send_response(400)
-                self.send_header('Content-type', 'application/json')
-                self.end_headers()
-                self.wfile.write(json.dumps({'error': 'Missing fingerprint'}).encode())
-                return
+                return self._send_json({'error': 'Missing fingerprint'}, status=400)
 
-            data = self._read_data() 
+            data = self._read_data()
             voters = data.setdefault('voters', {})
 
             if fingerprint in voters:
                 # Already voted
-                self.send_response(403)
-                self.send_header('Content-type', 'application/json')
-                self.send_header('Access-Control-Allow-Origin', '*')
-                self.end_headers()
-                self.wfile.write(json.dumps({'error': 'Already voted', 'choice': voters[fingerprint], 'yaoi': data.get('yaoi', 0), 'yuri': data.get('yuri', 0)}).encode())
-                return
+                return self._send_json({'error': 'Already voted', 'choice': voters[fingerprint], 'yaoi': data.get('yaoi', 0), 'yuri': data.get('yuri', 0)}, status=403)
 
             # Increment count and record voter
             data[click_type] = data.get(click_type, 0) + 1
@@ -111,26 +93,29 @@ class ClickHandler(SimpleHTTPRequestHandler):
             self._write_data(data)
 
             # Respond with counts
-            self.send_response(200)
-            self.send_header('Content-type', 'application/json')
-            self.send_header('Access-Control-Allow-Origin', '*')
-            self.end_headers()
             resp = {'yaoi': data.get('yaoi', 0), 'yuri': data.get('yuri', 0)}
-            self.wfile.write(json.dumps(resp).encode())
-            return
+            return self._send_json(resp)
 
         # Admin reset endpoint to clear votes and voters
         if parsed_path.path == '/api/reset':
+            expected = os.environ.get('ADMIN_TOKEN')
+            # Read Authorization header
+            auth_header = self.headers.get('Authorization', '')
+            token = ''
+            if auth_header.lower().startswith('bearer '):
+                token = auth_header.split(' ', 1)[1].strip()
+
+            if not expected:
+                return self._send_json({'error': 'Admin token not configured on server'}, status=403)
+
+            if token != expected:
+                return self._send_json({'error': 'Unauthorized'}, status=401)
+
             # Reset counts to zero and clear voter list
             data = {'yaoi': 0, 'yuri': 0, 'voters': {}}
             self._write_data(data)
 
-            self.send_response(200)
-            self.send_header('Content-type', 'application/json')
-            self.send_header('Access-Control-Allow-Origin', '*')
-            self.end_headers()
-            self.wfile.write(json.dumps({'message': 'Reset complete', 'yaoi': 0, 'yuri': 0}).encode())
-            return
+            return self._send_json({'message': 'Reset complete', 'yaoi': 0, 'yuri': 0})
 
         # Unknown POST
         self.send_response(404)
