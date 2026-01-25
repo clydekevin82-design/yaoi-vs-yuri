@@ -1,0 +1,137 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: white;
+    min-height: 100vh;
+    padding: 0;
+    margin: 0;
+}
+
+.container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 100vh;
+    width: 100%;
+}
+
+.left-section,
+.right-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+}
+
+.middle-section {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.or-text {
+    font-size: 42px;
+    font-weight: bold;
+    color: #000;
+}
+
+.button-label {
+    font-size: 29px;
+    color: #000;
+}
+
+.counter-btn {
+    padding: 15px 50px;
+    font-size: 42px;
+    font-weight: normal;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    border: none;
+    background: #d9d9d9;
+    color: #000;
+    cursor: pointer;
+}
+
+.counter-btn:hover {
+    opacity: 0.8;
+}
+
+.counter-btn:active {
+    transform: scale(0.98);
+}
+
+.main-image {
+    width: 475px;
+    height: 475px;
+    object-fit: cover;
+    display: block;
+}
+
+.counter-text {
+    font-size: 60px;
+    font-weight: bold;
+    color: #000;
+    text-align: center;
+}
+
+.counter-text span {
+    font-weight: bold;
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+    .container {
+        gap: 50px;
+    }
+
+    .main-image {
+        max-width: 350px;
+    }
+
+    .or-text {
+        font-size: 32px;
+    }
+
+    .button-label {
+        font-size: 24px;
+    }
+
+    .counter-btn {
+        font-size: 32px;
+        padding: 12px 40px;
+    }
+
+    .counter-text {
+        font-size: 48px;
+    }
+}
+
+@media (max-width: 768px) {
+    .container {
+        flex-direction: column;
+        gap: 40px;
+    }
+
+    .middle-section {
+        order: 2;
+    }
+
+    .left-section {
+        order: 1;
+    }
+
+    .right-section {
+        order: 3;
+    }
+
+    .main-image {
+        max-width: 300px;
+    }
+}
