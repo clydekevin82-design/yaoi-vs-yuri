@@ -42,9 +42,9 @@ class ClickHandler(SimpleHTTPRequestHandler):
 
         # Check whether a fingerprint has already voted
         if parsed_path.path.startswith('/api/check/'): 
-            fp = parsed_path.path.split('/')[-1]
-            data = self._read_data()
-            voters = data.get('voters', {})
+            fp = parsed_path.path.split('/')[-1] 
+            data = self._read_data() 
+            voters = data.get('voters', {}) 
 
             if fp in voters:
                 resp = {'voted': True, 'choice': voters[fp]}
@@ -95,27 +95,6 @@ class ClickHandler(SimpleHTTPRequestHandler):
             # Respond with counts
             resp = {'yaoi': data.get('yaoi', 0), 'yuri': data.get('yuri', 0)}
             return self._send_json(resp)
-
-        # Admin reset endpoint to clear votes and voters
-        if parsed_path.path == '/api/reset':
-            expected = os.environ.get('ADMIN_TOKEN')
-            # Read Authorization header
-            auth_header = self.headers.get('Authorization', '')
-            token = ''
-            if auth_header.lower().startswith('bearer '):
-                token = auth_header.split(' ', 1)[1].strip()
-
-            if not expected:
-                return self._send_json({'error': 'Admin token not configured on server'}, status=403)
-
-            if token != expected:
-                return self._send_json({'error': 'Unauthorized'}, status=401)
-
-            # Reset counts to zero and clear voter list
-            data = {'yaoi': 0, 'yuri': 0, 'voters': {}}
-            self._write_data(data)
-
-            return self._send_json({'message': 'Reset complete', 'yaoi': 0, 'yuri': 0})
 
         # Unknown POST
         self.send_response(404)
