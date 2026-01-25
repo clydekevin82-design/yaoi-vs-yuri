@@ -67,7 +67,8 @@ class ClickHandler(SimpleHTTPRequestHandler):
             self.send_response(404)
             self.end_headers()
 
-def run(server_class=HTTPServer, handler_class=ClickHandler, port=3000):
+def run(server_class=HTTPServer, handler_class=ClickHandler):
+    port = int(os.environ.get('PORT', 3000))
     server_address = ('', port)
     httpd = server_class(server_address, handler_class)
     print(f'Server running on http://localhost:{port}')
