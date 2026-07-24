@@ -177,6 +177,7 @@ async function init() {
 
   // Check whether they've already voted on server
   const check = await checkVoted(fingerprint);
+  updateDisplay(check);
   if (check.voted) {
     localStorage.setItem('yaoi_choice_v1', check.choice);
     showModal(`You already voted for ${check.choice.toUpperCase()}.`);

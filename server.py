@@ -47,9 +47,9 @@ class ClickHandler(SimpleHTTPRequestHandler):
             voters = data.get('voters', {}) 
 
             if fp in voters:
-                resp = {'voted': True, 'choice': voters[fp]}
+                resp = {'voted': True, 'choice': voters[fp], 'yaoi': data.get('yaoi', 0), 'yuri': data.get('yuri', 0)}
             else:
-                resp = {'voted': False}
+                resp = {'voted': False, 'yaoi': data.get('yaoi', 0), 'yuri': data.get('yuri', 0)}
 
             return self._send_json(resp)
 
