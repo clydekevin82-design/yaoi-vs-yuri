@@ -1,13 +1,11 @@
-# Yaoi vs Yuri Click Counter
+# Yaoi vs Yuri
 
-A simple web application where users can click buttons to track preferences between yaoi and yuri themes.
+A simple web application where users can click buttons to track preferences between yaoi and yuri.
 
 ## Features
 
 - Click counters for yaoi and yuri
 - Persistent storage using backend
-- Clean, minimal white background design
-- Responsive layout
 
 ## Running the Server
 
@@ -22,3 +20,5 @@ Then open your browser to `http://localhost:3000`
 - **Frontend**: HTML, CSS, JavaScript
 - **Backend**: Python (http.server)
 - **Data Storage**: JSON file
+
+lwk boring ik but hey yaoi AND yuri
